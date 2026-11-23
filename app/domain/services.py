@@ -1,140 +1,95 @@
 from __future__ import annotations
-
-from datetime import datetime
-from enum import Enum
-from typing import List, Optional
-
 from app.domain.entities import Priority, TodoItem
-from app.domain.repositories import IToDoRepository
+from app.domain.exceptions import TodoNotFoundError
+from app.domain.repositories import ITodoRepository
+from datetime import datetime
 
-
-class TaskFilter(str, Enum):
-    ALL = "all"
-    ACTIVE = "active"
-    COMPLETED = "completed"
-
-
-class SortMode(str, Enum):
-    BY_CREATED = "by_created"      # По дате создания (по умолчанию)
-    BY_PRIORITY = "by_priority"    # По приоритету (High → Low, затем по дате)
-    BY_DEADLINE = "by_deadline"    # По дедлайну (раньше — выше, без дедлайна — в конце)
-
-
-# Порядок приоритетов для сортировки
-_PRIORITY_ORDER = {
-    Priority.HIGH: 0,
-    Priority.MEDIUM: 1,
-    Priority.LOW: 2,
-}
-
+PRIORITY_ORDER = {p.value: i for i, p in enumerate(Priority)}
 
 class TodoService:
-
-    def __init__(self, repository: IToDoRepository) -> None:
+    def __init__(self, repository: ITodoRepository) -> None:
         self._repository = repository
 
-    # ---------- Создание ----------
-
-    def create_task(
+    async def create_todo(
         self,
         title: str,
         priority: Priority = Priority.MEDIUM,
-        deadline: Optional[datetime] = None,
+        deadline = None,
     ) -> TodoItem:
-        """Создать новую задачу с указанным приоритетом и дедлайном."""
-        item = TodoItem(
-            title=title,
-            priority=priority,
-            deadline=deadline,
-        )
-        return self._repository.add(item)
+        item = TodoItem(title=title, priority=priority, deadline=deadline)
+        return await self._repository.add(item)
 
-    # ---------- Чтение ----------
+    async def delete_todo(self, todo_id: int) -> None:
+        await self._find_by_id(todo_id)
+        await self._repository.delete(todo_id)
 
-    def get_tasks(
+    async def get_todos(
         self,
-        task_filter: TaskFilter = TaskFilter.ALL,
-        sort_mode: SortMode = SortMode.BY_CREATED,
-    ) -> List[TodoItem]:
+        *,
+        filter_mode: str = "all",
+        sort: str = "created_at",
+    ) -> list[TodoItem]:
+        items = await self._repository.get_all()
 
-        items = self._repository.get_all()
-
-        # Фильтр по статусу
-        if task_filter == TaskFilter.ACTIVE:
+        if filter_mode == "active":
             items = [i for i in items if not i.is_completed]
-        elif task_filter == TaskFilter.COMPLETED:
+        elif filter_mode == "completed":
             items = [i for i in items if i.is_completed]
 
-        return self._sort(items, sort_mode)
+        reverse = sort.startswith("-")
+        field = sort.lstrip("-")
+        items = self._sort_items(items, field, reverse)
 
-    def get_statistics(self) -> dict:
-        items = self._repository.get_all()
-        completed = sum(1 for i in items if i.is_completed)
-        return {
-            "total": len(items),
-            "completed": completed,
-            "active": len(items) - completed,
-        }
+        return items
 
-    # ---------- Изменение ----------
+    async def get_todo(self, todo_id: int) -> TodoItem:
+        return await self._find_by_id(todo_id)
 
-    def toggle_completion(self, item_id: int) -> None:
-        item = self._repository.get_by_id(item_id)
-        if item is None:
-            raise ValueError(f"Задача с id={item_id} не найдена")
-        item.toggle_completion()
-        self._repository.update(item)
-
-    def update_task(
+    async def edit_todo(
         self,
-        item_id: int,
-        title: str,
-        priority: Priority,
-        deadline: Optional[datetime],
-    ) -> None:
-
-        item = self._repository.get_by_id(item_id)
-        if item is None:
-            raise ValueError(f"Задача с id={item_id} не найдена")
-
-        if title != item.title:
-            item.change_name(title)
-        if priority != item.priority:
+        todo_id: int,
+        *,
+        title: str | None = None,
+        priority: Priority | None = None,
+        deadline: datetime | None = None,
+        update_deadline: bool = False,
+    ) -> TodoItem:
+        item = await self._find_by_id(todo_id)
+        if title is not None:
+            item.change_title(title)
+        if priority is not None:
             item.change_priority(priority)
-        if deadline != item.deadline:
+        if update_deadline:
             item.change_deadline(deadline)
+        await self._repository.update(item)
+        return item
 
-        self._repository.update(item)
+    async def toggle_completed(self, todo_id: int) -> TodoItem:
+        item = await self._find_by_id(todo_id)
+        item.toggle_completed()
+        await self._repository.update(item)
+        return item
 
-    # ---------- Удаление ----------
+    async def clear_completed(self) -> None:
+        items = await self._repository.get_all()
+        for item in items:
+            if item.is_completed:
+                await self._repository.delete(item.id)
 
-    def delete_task(self, item_id: int) -> None:
-        """Удалить задачу по идентификатору."""
-        self._repository.delete(item_id)
-
-    def clear_completed(self) -> int:
-        """Удалить все выполненные задачи. Вернуть количество удалённых."""
-        return self._repository.clear_completed()
-
-    # ---------- Приватные хелперы ----------
+    async def _find_by_id(self, todo_id: int) -> TodoItem:
+        items = await self._repository.get_all()
+        for item in items:
+            if item.id == todo_id:
+                return item
+        raise TodoNotFoundError(f"Задача с id = {todo_id} не найдена")
 
     @staticmethod
-    def _sort(items: List[TodoItem], sort_mode: SortMode) -> List[TodoItem]:
-        """Отсортировать список задач согласно выбранному режиму."""
-        if sort_mode == SortMode.BY_PRIORITY:
-            return sorted(
-                items,
-                key=lambda i: (_PRIORITY_ORDER[i.priority], i.created_at),
-            )
-        if sort_mode == SortMode.BY_DEADLINE:
-            # Задачи с дедлайном — по возрастанию; без дедлайна — в конце
-            return sorted(
-                items,
-                key=lambda i: (
-                    i.deadline is None,
-                    i.deadline or datetime.max,
-                    i.created_at,
-                ),
-            )
-        # По умолчанию — по дате создания
-        return sorted(items, key=lambda i: i.created_at)
+    def _sort_items(items: list[TodoItem], field: str, reverse: bool) -> list[TodoItem]:
+        extractors = {
+            "created_at": lambda i: i.created_at,
+            "title": lambda i: i.title.lower(),
+            "priority": lambda i: PRIORITY_ORDER[i.priority.value],
+            "deadline": lambda i: (i.deadline is None, i.deadline or datetime.max),
+        }
+        key = extractors.get(field, extractors["created_at"])
+        return sorted(items, key=key, reverse=reverse)
