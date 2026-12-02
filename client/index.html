@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои задачки 🐸</title>
+    <link rel="icon" type="image/png" href="frog.png">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Возвращаем фон с лягушками -->
+    <div class="frog-bg"></div>
+
+    <header class="app-header">
+        <div class="header-left">
+            <!-- Убрали PNG, вернули эмодзи -->
+            <span class="header-frog">🐸</span>
+            <h1 class="page-title">Мои задачки</h1>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <div class="toolbar">
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">Все</button>
+                <button class="filter-btn" data-filter="active">Активные</button>
+                <button class="filter-btn" data-filter="completed">Завершенные</button>
+            </div>
+
+            <div class="actions">
+                <select id="sort-select" class="sort-select">
+                    <option value="-created_at">Сначала новые</option>
+                    <option value="created_at">Сначала старые</option>
+                    <option value="priority">По приоритету</option>
+                    <option value="deadline">По дедлайну</option>
+                </select>
+                <button id="btn-add-task" class="btn-add">+ Новая задача</button>
+            </div>
+        </div>
+
+        <div id="task-list" class="task-list"></div>
+
+        <div id="empty-state" class="empty-state hidden">
+            <p>Пока нет задач. Самое время что-то добавить! 🐸</p>
+        </div>
+    </main>
+
+    <div id="task-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Новая задачка</h2>
+                <button id="close-modal" class="btn-close">&times;</button>
+            </div>
+            <form id="task-form" class="task-form">
+                <div class="input-group">
+                    <label>Что нужно сделать?</label>
+                    <input id="task-title" type="text" maxlength="200" placeholder="Покормить лягушку..." required>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Приоритет</label>
+                        <select id="task-priority">
+                            <option value="Низкий">Низкий</option>
+                            <option value="Средний" selected>Средний</option>
+                            <option value="Высокий">Высокий</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Дедлайн</label>
+                        <input id="task-deadline" type="datetime-local" min="2000-01-01T00:00" max="9999-12-31T23:59">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">Создать</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

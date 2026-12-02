@@ -6,7 +6,7 @@ from typing import Optional
 from sqlalchemy import Boolean, DateTime, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.data.database import Base
+from oapp.data.database import Base
 
 
 class TodoItemModel(Base):

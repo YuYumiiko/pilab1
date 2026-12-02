@@ -1,0 +1,418 @@
+:root {
+    --bg-paper: #fbedec;
+    --text-main: #2d2a26;
+    --text-muted: #8a8581;
+    --card-bg: #ffffff;
+    --accent: #9c89b8;
+    --accent-hover: #8a74a8;
+    --danger: #e5989b;
+    --border-radius: 12px;
+    --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Nunito', sans-serif;
+}
+
+body {
+    background-color: var(--bg-paper);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ================= ФОН С ЛЯГУШКАМИ ================= */
+.frog-bg {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: -1;
+    background-image: url('frog-pattern.png');
+    background-size: 650px;
+    background-repeat: repeat;
+    opacity: 0.4;
+}
+
+/* ================= ШАПКА ================= */
+.app-header {
+    padding: 30px 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-frog {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.page-title {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--text-main);
+}
+
+/* ================= ОСНОВНАЯ ОБЛАСТЬ ================= */
+.app-main {
+    flex-grow: 1;
+    padding: 0 20px 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* Тулбар */
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+    background: #fff;
+    padding: 10px 15px;
+    border-radius: 16px;
+    box-shadow: var(--shadow-soft);
+    border: 1px solid #f0ebe1;
+}
+
+.filters {
+    display: flex;
+    gap: 5px;
+    background: #f9f7f1;
+    padding: 4px;
+    border-radius: 10px;
+}
+
+.filter-btn {
+    background: transparent;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    transition: all 0.2s;
+}
+
+.filter-btn.active {
+    background: #fff;
+    color: var(--accent);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ================= СТИЛИЗАЦИЯ ЭЛЕМЕНТОВ ФОРМ ================= */
+input[type="text"], input[type="datetime-local"], select {
+    font-family: 'Nunito', sans-serif;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-color: #f9f7f1;
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 0.9rem;
+    outline: none;
+    transition: all 0.2s;
+}
+
+input[type="text"]:focus, input[type="datetime-local"]:focus, select:focus {
+    background-color: #fff;
+    border-color: var(--accent);
+}
+
+/* Красивые селекты с кастомной стрелочкой */
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%238a8581%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 10px;
+    padding-right: 32px;
+    cursor: pointer;
+}
+
+/* Делаем иконку календаря темной (родной) */
+input[type="datetime-local"] {
+    color-scheme: light;
+    cursor: pointer;
+}
+
+.sort-select {
+    border: none;
+    background-color: transparent;
+    box-shadow: none;
+}
+.sort-select:focus { background-color: transparent; }
+
+.btn-add {
+    background: var(--accent);
+    color: white;
+    border: none;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-add:hover {
+    background: var(--accent-hover);
+}
+
+/* ================= КАРТОЧКИ ================= */
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.task-card {
+    display: flex;
+    align-items: center;
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 12px 16px;
+    box-shadow: var(--shadow-soft);
+    transition: all 0.2s ease;
+    gap: 15px;
+    border: 1px solid #f0ebe1;
+    animation: slideUpFade 0.3s ease forwards;
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+@keyframes slideUpFade {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.task-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+}
+
+.task-card.completed {
+    opacity: 0.6;
+    background: #f5f3ef;
+    box-shadow: none;
+}
+
+/* Кольцо прогресса */
+.task-ring {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 3px solid #e0dbd4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+
+.task-ring svg {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.3s ease;
+}
+
+.task-card.completed .task-ring {
+    border-color: var(--accent);
+    background: var(--accent);
+}
+
+.task-card.completed .task-ring svg {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Контент */
+.card-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.card-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text-main);
+    transition: color 0.2s;
+}
+
+.task-card.completed .card-title {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.card-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+.badge {
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+.badge-низкий { background: #e8f5e9; color: #2e7d32; }
+.badge-средний { background: #fff8e1; color: #b7791f; }
+.badge-высокий { background: #ffebee; color: #c62828; }
+
+.meta-item { display: flex; align-items: center; gap: 4px; }
+.meta-item.deadline { color: #e5989b; }
+
+/* Кнопки действий */
+.card-actions {
+    display: flex;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.task-card:hover .card-actions { opacity: 1; }
+
+.btn-icon {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 6px;
+    border-radius: 8px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-icon:hover { background: #f0ebe1; color: var(--text-main); }
+.btn-icon.delete:hover { color: var(--danger); background: #ffe5e5; }
+
+/* ================= РЕЖИМ РЕДАКТИРОВАНИЯ (Как в V2) ================= */
+.task-card.editing {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.edit-row {
+    display: flex;
+    gap: 10px;
+}
+
+.edit-input {
+    flex-grow: 1;
+    width: 100%;
+}
+
+.edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+.btn-save {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+}
+.btn-save:hover { background: #c8e6c9; }
+
+.btn-cancel {
+    background: #ffebee;
+    color: #c62828;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+}
+.btn-cancel:hover { background: #ffcdd2; }
+
+/* ================= ПУСТОЕ СОСТОЯНИЕ ================= */
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+.empty-state.hidden { display: none; }
+
+/* ================= МОДАЛЬНОЕ ОКНО ================= */
+.modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(45, 42, 38, 0.4);
+    backdrop-filter: blur(5px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000;
+    opacity: 1; transition: opacity 0.2s;
+}
+.modal-overlay.hidden { opacity: 0; pointer-events: none; }
+
+.modal-content {
+    width: 100%; max-width: 480px;
+    border-radius: 20px; padding: 25px;
+    background: #fff;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    transform: scale(1); transition: transform 0.3s;
+}
+.modal-overlay.hidden .modal-content { transform: scale(0.95); }
+
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-header h2 { font-size: 1.4rem; font-weight: 900; }
+.btn-close { background: #f9f7f1; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.2rem; color: var(--text-muted); cursor: pointer; }
+.btn-close:hover { background: #ffe5e5; color: var(--danger); }
+
+.task-form { display: flex; flex-direction: column; gap: 15px; }
+.input-group { display: flex; flex-direction: column; gap: 6px; }
+.input-row { display: flex; gap: 15px; }
+.input-row .input-group { flex: 1; }
+
+.input-group label { font-size: 0.85rem; color: var(--text-muted); font-weight: 800; }
+.input-group input, .input-group select {
+    height: 44px;
+}
+
+.btn-primary {
+    background: var(--accent); color: white; border: none;
+    height: 46px; border-radius: 12px; font-weight: 900; font-size: 1rem;
+    cursor: pointer; margin-top: 5px; transition: all 0.2s;
+}
+.btn-primary:hover { background: var(--accent-hover); }
